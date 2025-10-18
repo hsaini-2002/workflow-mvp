@@ -1,0 +1,34 @@
+version: "3.8"
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: workflow
+      POSTGRES_PASSWORD: workflow
+      POSTGRES_DB: workflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL}
+      - OPENAI_MODEL_CHAT=${OPENAI_MODEL_CHAT}
+      - OPENAI_MODEL_EMBED=${OPENAI_MODEL_EMBED}
+      - CHROMA_DIR=${CHROMA_DIR}
+      - DATABASE_URL=${DATABASE_URL}
+      - SERPAPI_KEY=${SERPAPI_KEY}
+    depends_on:
+      - postgres
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:4173"
+
+volumes:
+  pgdata:
